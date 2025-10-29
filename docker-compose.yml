@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  zokyo-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zokyo-app:latest
+    container_name: zokyo-app
+    ports:
+      - "3005:80"
+    environment:
+      - MDAPI_URL=${MDAPI_URL:-https://example.com/api}
+      - API_KEY=${API_KEY:-openai-key-here}
+      - CLAUDE_API_KEY=${CLAUDE_API_KEY:-anthropic-ai-key}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
